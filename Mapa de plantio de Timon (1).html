@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa de plantio de Timon</title>
+<meta name="claude:search" content="Protótipo de mapa esquemático de Timon (MA), no estilo de mapa de ruas, com os bairros da área urbana junto ao rio Parnaíba. Ao tocar num bairro, aparecem árvores, arbustos e vegetação rasteira recomendados com base em calor, espaço e solo, com ilustração diante de uma casa.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6f1;--card:#fff;--ink:#1d2a20;--mut:#5b6b5f;--line:#d5ddd3;--land:#dcebd5;--urb:#f4f1ea;--ter:#e4e4e4;--road:#fff;--case:#c9c5bb;--water:#a9d3ea;--park:#c5e3bc;--sky:#cfe6ee;--gr:#8fbf7a;--ok:#2f7d3b;--no:#a8472a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a15;--card:#1d261f;--ink:#e6efe6;--mut:#9db0a0;--line:#2f3b32;--land:#263226;--urb:#343935;--ter:#2b2d2c;--road:#454a46;--case:#1f2320;--water:#26485c;--park:#2f4a2f;--sky:#2b4450;--gr:#4c7a40;--ok:#6fc47c;--no:#e08a6a}}
+:root[data-theme="dark"]{--bg:#141a15;--card:#1d261f;--ink:#e6efe6;--mut:#9db0a0;--line:#2f3b32;--land:#263226;--urb:#343935;--ter:#2b2d2c;--road:#454a46;--case:#1f2320;--water:#26485c;--park:#2f4a2f;--sky:#2b4450;--gr:#4c7a40;--ok:#6fc47c;--no:#e08a6a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif}
+header{padding:20px 20px 8px}h1{margin:0;font-size:1.5rem}header p{margin:4px 0 0;color:var(--mut);font:.9rem system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:12px 20px 28px;max-width:1150px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.mapwrap{position:relative}.zm{position:absolute;top:8px;right:8px;z-index:2;display:flex;flex-direction:column;gap:4px}.zm button{width:36px;height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:600 20px system-ui,sans-serif;cursor:pointer}.mapbox{overflow:auto;max-height:78vh}svg.map{min-width:520px;width:100%;height:auto;display:block;border-radius:8px}
+.b{cursor:pointer;stroke:#3a3f3b;stroke-width:2.2;fill-opacity:.5;transition:fill-opacity .15s}
+.b:hover,.b:focus{fill-opacity:.62;outline:none}.b.sel{stroke:var(--ink);stroke-width:4;fill-opacity:.7}
+.lbl{font:700 14px system-ui,sans-serif;fill:#222;stroke:#fff;stroke-width:3.5px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.w{font:italic 12px system-ui,sans-serif;fill:#3b7ea6;text-anchor:middle;pointer-events:none}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font:.8rem system-ui,sans-serif;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.empty{color:var(--mut);font-family:system-ui,sans-serif;padding:30px 10px;text-align:center}
+h2{margin:0 0 2px;font-size:1.25rem}.sub{margin:0 0 10px;color:var(--mut);font:.88rem system-ui,sans-serif}
+.fx{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.fx div{flex:1 1 90px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:.8rem system-ui,sans-serif;color:var(--mut)}
+.fx b{display:block;color:var(--ink);font-size:.9rem}
+.p{display:flex;gap:12px;border-top:1px solid var(--line);padding:12px 0;align-items:flex-start}
+.pr{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--card);font:700 .9rem system-ui,sans-serif;display:grid;place-items:center}
+svg.ph{flex:none;width:190px;height:auto;border-radius:8px}
+@media(max-width:480px){.p{flex-wrap:wrap}svg.ph{width:100%}}
+.p h3{margin:0;font-size:1.05rem}.tag{font:.78rem system-ui,sans-serif;color:var(--mut)}
+.p p{margin:4px 0 0;font:.9rem/1.45 system-ui,sans-serif}
+.ck{margin-top:6px;font:.8rem system-ui,sans-serif;display:flex;gap:10px;flex-wrap:wrap}
+.y{color:var(--ok)}.n{color:var(--no)}
+.soon{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:8px;color:var(--mut);font:.85rem system-ui,sans-serif}
+h2{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.chip{font:.72rem system-ui,sans-serif;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 9px}.fx span{display:block;font-size:.72rem;margin-top:2px;color:var(--mut)}.p a{color:var(--ok)}details{margin-top:10px;font:.82rem/1.45 system-ui,sans-serif;color:var(--mut)}summary{cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>Onde plantar em Timon?</h1><p>Mapa simplificado, com o norte para cima e o rio Parnaíba à direita. Formas e limites são aproximados. Toque em um bairro para ver o que plantar.</p></header>
+<main>
+<section class="card">
+<div class="mapwrap"><div class="zm"><button id="zin" aria-label="Aproximar o mapa">+</button><button id="zout" aria-label="Afastar o mapa">−</button></div><div class="mapbox" id="mapbox"><svg class="map" viewBox="0 0 600 650" id="map" role="group" aria-label="Mapa esquemático de Timon por bairros"></svg></div></div>
+<div class="leg"><span><i style="background:#e0643a"></i>Necessidade alta</span><span><i style="background:#e8b923"></i>Média</span><span><i style="background:#4f9d4a"></i>Baixa</span></div>
+</section>
+<section class="card" id="panel" aria-live="polite"><div class="empty">Nenhum bairro selecionado.<br>Escolha um no mapa.</div></section>
+</main>
+<script>
+/* Fatores: calor 1-3 (ameno a muito quente), espaço 1-3 (calçada estreita a área ampla), solo 1-3 (seco a úmido) */
+var CALOR=["","ameno","quente","muito quente"],ESP=["","pouco espaço","espaço médio","muito espaço"],SOLO=["","seco","normal","úmido"];
+var NV={alta:3,media:2,baixa:1},NIV={alta:"alta",media:"média",baixa:"baixa"},COR={alta:"#e0643a",media:"#e8b923",baixa:"#4f9d4a"};
+var TIPO={arvore:"Árvore",arbusto:"Arbusto",rasteira:"Vegetação rasteira"};
+var N={
+ boa:{nome:"Boa Esperança",pts:"150,110 320,92 410,100 440,150 330,128 145,138",tx:[285,116],fs:11,z:"Norte",d:1,a:3,r:2},
+ sf:{nome:"São Francisco",pts:"145,138 330,128 440,150 350,205 165,205 135,150",tx:[250,176],z:"Norte",d:2,a:2,r:2},
+ piaui:{nome:"Parque Piauí",pts:"165,205 350,205 440,150 462,205 470,238 380,242 300,252 170,255",tx:[320,228],z:"Norte",d:2,a:2,r:1},
+ flores:{nome:"Flores",pts:"105,200 165,205 170,255 175,300 100,300",tx:[135,262],fs:11,z:"Oeste",d:1,a:2,r:3},
+ vjr:{nome:"Vila João Reis",pts:"170,255 300,252 330,330 225,330 175,300",tx:[245,292],fs:11,z:"Oeste",d:2,a:2,r:3},
+ benedito:{nome:"São Benedito",l:"São\nBenedito",pts:"300,252 380,242 372,280 380,320 330,330",tx:[342,284],fs:11,z:"Centro",d:3,a:2,r:2},
+ centro:{nome:"Centro",pts:"380,242 440,240 440,345 380,320 372,280",tx:[411,296],fs:12,z:"Centro",d:3,a:1,r:2},
+ mangueira:{nome:"Mangueira",pts:"440,240 470,238 487,265 496,330 440,345",tx:[467,292],fs:11,rot:1,z:"Centro",d:2,a:2,r:1},
+ mutirao:{nome:"Mutirão",pts:"175,300 225,330 330,330 325,385 175,385",tx:[250,352],z:"Oeste",d:2,a:2,r:3},
+ julia:{nome:"Júlia Almeida",l:"Júlia\nAlmeida",pts:"100,300 175,300 175,385 74,385",tx:[132,342],fs:11,z:"Oeste",d:2,a:1,r:3},
+ alianca:{nome:"Parque Aliança",pts:"330,330 380,320 440,345 496,330 498,400 455,410 345,415 345,385 325,385",tx:[410,376],fs:12,z:"Centro",d:2,a:2,r:2},
+ padre:{nome:"Padre Delfino",l:"Padre\nDelfino",pts:"74,385 175,385 175,450 118,450 105,430 70,395",tx:[128,414],fs:11,z:"Oeste",d:2,a:1,r:3},
+ vmonteiro:{nome:"Vila Monteiro",pts:"175,385 325,385 345,385 345,415 175,415",tx:[260,404],fs:11,z:"Oeste",d:2,a:2,r:3},
+ cicero:{nome:"Cícero Ferraz",pts:"175,415 345,415 345,450 175,450",tx:[260,437],fs:11,z:"Oeste",d:2,a:2,r:3},
+ alvorada:{nome:"Parque Alvorada",pts:"345,415 455,410 455,445 460,510 400,525 345,540",tx:[398,472],z:"Sul",d:2,a:1,r:2},
+ cajueiro:{nome:"Cajueiro",pts:"455,445 505,438 515,490 495,505 460,510",tx:[486,474],z:"Sul",d:2,a:3,r:1},
+ bandeirante:{nome:"Vila Bandeirante",pts:"118,450 345,450 345,540 280,553 210,545 150,500",tx:[240,500],fs:12,z:"Sul",d:1,a:1,r:3},
+ joia:{nome:"Jóia",pts:"260,578 368,552 368,640 275,628",tx:[318,602],z:"Sul",d:1,a:1,r:3},
+ planalto:{nome:"Planalto Boa Esperança",l:"Planalto\nBoa Esperança",pts:"368,552 480,525 545,580 565,625 400,645 368,640",tx:[462,596],fs:12,z:"Sul",d:1,a:2,r:2}
+};
+/* Regras: d=densidade construída (1-3), a=arborização existente (1-3), r=distância do rio (1 perto, 3 longe). Estimativas feitas a partir do mapa. */
+var L3=["","baixa","media","alta"];
+for(var k in N){var b=N[k];b.f=[Math.round((b.d+4-b.a)/2),4-b.d,4-b.r];
+ var A=4-b.a,Rr=Math.min(3,Math.max(1,Math.round((A+4-b.d)/2))),B=Math.max(1,Math.round((A+Rr)/2)-(b.d==3?1:0));
+ b.falta={arvore:L3[A],arbusto:L3[B],rasteira:L3[Rr]};}
+/* sombra 1-3, porte 1-3 (espaço necessário), umid: faixa de solo tolerada */
+var P=[
+ {t:"arvore",n:"Oiti",k:"oiti",s:3,p:3,u:[2,3],g:"#2f6b34",fl:"",q:"oiti árvore",d:"Copa densa e larga, muita sombra. Pede calçada ampla e longe da fiação."},
+ {t:"arvore",n:"Ipê-amarelo",k:"ipe",s:2,p:2,u:[1,2],g:"#5a9a4a",fl:"#f2c200",q:"ipê-amarelo árvore",d:"Nativo, floresce amarelo na seca e é comum na região."},
+ {t:"arvore",n:"Craibeira",k:"craibeira",s:2,p:2,u:[1,3],g:"#6aa056",fl:"#f4c430",q:"craibeira árvore",d:"Nativa, aguenta calor e seca e também cresce perto de rios."},
+ {t:"arvore",n:"Quaresmeira",k:"quares",s:2,p:2,u:[2,3],g:"#3f7f40",fl:"#8a3fb0",q:"quaresmeira árvore",d:"Florada roxa e boa em solo mais úmido."},
+ {t:"arvore",n:"Pitangueira",k:"pitanga",s:1,p:1,u:[1,2],g:"#4c8f3c",fl:"#d8312b",q:"pitangueira árvore",d:"Pequena, cabe em calçada estreita e dá fruto."},
+ {t:"arbusto",n:"Hibisco",k:"hibisco",s:1,p:2,u:[1,3],g:"#2f6b34",fl:"#e0272f",q:"hibisco arbusto",d:"Floresce o ano todo e aceita poda."},
+ {t:"arbusto",n:"Ixora",k:"ixora",s:1,p:1,u:[2,3],g:"#3d7a3a",fl:"#ee5a24",q:"ixora arbusto",d:"Compacta, de flor vermelha, boa em canteiro."},
+ {t:"arbusto",n:"Lantana",k:"lantana",s:1,p:1,u:[1,2],g:"#4a8a3c",fl:"#f08a24",q:"lantana arbusto",d:"Resistente ao sol e atrai borboletas."},
+ {t:"rasteira",n:"Grama-amendoim",k:"amendoim",s:2,p:1,u:[1,2],g:"#58a84a",fl:"#f2c200",q:"grama-amendoim forração",d:"Cobre o chão e dá flor amarela."},
+ {t:"rasteira",n:"Lambari-roxo",k:"lambari",s:2,p:1,u:[2,3],g:"#7a4b8f",fl:"#c9a0dc",q:"lambari-roxo forração",d:"Folhagem roxa que segura a umidade."},
+ {t:"rasteira",n:"Grama-batatais",k:"batatais",s:1,p:1,u:[1,3],g:"#6bb04f",fl:"",q:"grama-batatais gramado",d:"Grama rústica que aguenta sol forte e pisoteio."}
+];
+function aval(pl,f){
+ var c=1-Math.abs(pl.s-f[0])/2,e=pl.p<=f[1]?1:-.5,u=(f[2]>=pl.u[0]&&f[2]<=pl.u[1])?1:0;
+ return {c:c,e:e,u:u,tot:c+e+u};}
+function ranking(b){
+ var tipos=["arvore","arbusto","rasteira"].sort(function(a,z){return NV[b.falta[z]]-NV[b.falta[a]]});
+ return tipos.map(function(t){
+  var l=P.filter(function(x){return x.t==t}).map(function(x){return {pl:x,a:aval(x,b.f)}}).sort(function(a,z){return z.a.tot-a.a.tot||z.a.c-a.a.c});
+  return {t:t,top:l[0],alt:l.slice(1,3)};});}
+function nivel(b){var m=(NV[b.falta.arvore]+NV[b.falta.arbusto]+NV[b.falta.rasteira])/3;return m>=2.3?"alta":m>=1.7?"media":"baixa";}
+/* Mapa: norte para cima, rio Parnaíba à direita */
+var R=[["M0,470 L96,542 L165,583 L274,563 L480,508 L545,490 L600,470",6],["M190,22 L302,89 L357,158 L395,260 L435,400 L470,500",3.5],["M400,100 L445,160 L470,230 L484,300 L489,380 L492,450",3.5],["M110,390 L260,310 L380,265 L475,245",3.5]];
+var h='<rect width="600" height="650" fill="var(--land)"/>'
+ +'<polygon points="130,150 155,100 315,88 405,92 441,150 463,200 487,265 496,330 498,400 503,470 512,500 528,525 548,580 568,628 400,645 270,632 256,592 270,562 210,552 150,505 105,430 70,395 100,300 105,200" fill="var(--urb)"/>'
+ +'<polygon points="374,0 600,0 600,615 580,569 549,508 533,446 530,384 528,322 518,261 497,199 463,130 415,62" fill="var(--ter)"/>'
+ +'<path d="M357,-5 C385,45 415,90 446,130 C470,160 495,215 501,261 C508,300 512,350 513,384 C514,430 520,480 532,508 C545,540 575,590 600,630" fill="none" stroke="var(--water)" stroke-width="30"/>';
+for(var k in N){var b=N[k];b.nv=nivel(b);h+='<polygon class="b" id="b-'+k+'" points="'+b.pts+'" fill="'+COR[b.nv]+'" tabindex="0" role="button" aria-label="'+b.nome+', necessidade '+NIV[b.nv]+'" data-k="'+k+'"/>';}
+R.forEach(function(r){h+='<path d="'+r[0]+'" stroke="var(--case)" stroke-width="'+(r[1]+3)+'" fill="none" pointer-events="none"/>'});
+R.forEach(function(r){h+='<path d="'+r[0]+'" stroke="var(--road)" stroke-width="'+r[1]+'" fill="none" pointer-events="none"/>'});
+function lab(b){var L=(b.l||b.nome).split("\n"),fs=b.fs||13,x=b.tx[0],y=b.tx[1]-(L.length-1)*fs*0.55,t='<text class="lbl" style="font-size:'+fs+'px" x="'+x+'" y="'+y+'"'+(b.rot?' transform="rotate(-90 '+b.tx[0]+' '+b.tx[1]+')"':'')+'>';L.forEach(function(l,i){t+='<tspan x="'+x+'"'+(i?' dy="'+(fs*1.1)+'"':'')+'>'+l+'</tspan>'});return t+'</text>';}
+for(var k in N)h+=lab(N[k]);
+h+='<text class="w" transform="translate(514,430) rotate(-90)">Rio Parnaíba</text>'
+ +'<text class="w" x="565" y="300" style="fill:var(--mut);font-style:normal;font-size:14px">Teresina (PI)</text>'
+ +'<text class="w" transform="translate(350,556) rotate(-15)" style="fill:#5f6f9a;font-style:normal;font-weight:600">BR-226</text>'
+ +'<g transform="translate(34,48)" pointer-events="none"><polygon points="0,-24 8,0 0,-6 -8,0" fill="var(--ink)"/><text class="w" style="fill:var(--ink);font-style:normal;font-weight:700" y="18">N</text></g>';
+document.getElementById("map").innerHTML=h;
+/* Ilustração */
+var RIO=["","Perto do rio","Distância média do rio","Longe do rio"],RC=["","mais verde que concreto","construção e árvores equilibradas","muito concreto, pouca árvore"],RE=["","quadras compactas","lotes médios","lotes e calçadas amplos"],RS=["","longe do rio, solo mais seco","distância média do rio","perto do rio, solo mais úmido"];
+var UID=0;
+function RNG(n){var a=n|0;return function(){a=a+1831565813|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sd(q){var h=7;for(var i=0;i<q.length;i++)h=Math.imul(h,31)+q.charCodeAt(i)|0;return h}
+function C(x,y,r,f){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+f+'"/>'}
+function E(x,y,rx,ry,f,rot){return '<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"'+(rot?' transform="rotate('+rot.toFixed(0)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"':'')+'/>'}
+function mass(R,cx,cy,rx,ry,n,cols,a,b){var s=E(cx,cy,rx*.9,ry*.9,cols[cols.length-1]);for(var i=0;i<n;i++){var t=R()*6.283,d=Math.sqrt(R()),x=cx+Math.cos(t)*d*rx,y=cy+Math.sin(t)*d*ry,k=Math.min(cols.length-1,Math.max(0,Math.floor((y-cy+ry)/(2*ry)*cols.length)));s+=C(x,y,a+R()*(b-a),cols[k])}return s}
+function spots(R,cx,cy,rx,ry,n,cols,a,b){var s='';for(var i=0;i<n;i++){var t=R()*6.283,d=Math.sqrt(R());s+=C(cx+Math.cos(t)*d*rx,cy+Math.sin(t)*d*ry,a+R()*(b-a),cols[Math.floor(R()*cols.length)])}return s}
+function sh(x,y,rx){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="3.6" fill="#000" opacity=".2"/>'}
+function trunk(x,y0,y1,w,c){return '<polygon points="'+(x-w*1.3)+','+y0+' '+(x+w*1.3)+','+y0+' '+(x+w*.55)+','+(y0-8)+' '+(x+w*.55)+','+y1+' '+(x-w*.55)+','+y1+' '+(x-w*.55)+','+(y0-8)+'" fill="'+c+'"/>'}
+function br(x,y,pts,c){return pts.map(function(q){return '<line x1="'+x+'" y1="'+y+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+c+'" stroke-width="2.2" stroke-linecap="round"/>'}).join("")}
+function hib(x,y,z,c){var o='';for(var i=0;i<5;i++){var a=i*1.2566-1.57;o+=C(x+Math.cos(a)*z*.7,y+Math.sin(a)*z*.7,z*.62,c)}return o+C(x,y,z*.3,'#7d0d14')+'<line x1="'+x+'" y1="'+y+'" x2="'+(x+z*.9).toFixed(1)+'" y2="'+(y-z*.7).toFixed(1)+'" stroke="#f6d34a" stroke-width=".8"/>'+C(x+z*.9,y-z*.7,.9,'#f6d34a')}
+function cl(R,x,y,z,cols){var o='';for(var i=0;i<7;i++){var a=i*.898;o+=C(x+(i?Math.cos(a)*z:0),y+(i?Math.sin(a)*z:0),z*.55,cols[Math.floor(R()*cols.length)])}return o}
+function casa(p){
+ var R=RNG(sd(p.n)),id="g"+(UID++),k=p.k,i,x,y,
+ s='<svg class="ph" viewBox="0 0 200 140" role="img" aria-label="Ilustração baseada em fotos: '+p.n+' em frente a uma casa"><defs><linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb8de"/><stop offset="1" stop-color="#dceef6"/></linearGradient><linearGradient id="'+id+'l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#82bb68"/><stop offset="1" stop-color="#5a9648"/></linearGradient></defs>'
+ +'<rect width="200" height="140" fill="url(#'+id+'s)"/><ellipse cx="150" cy="16" rx="26" ry="7" fill="#fff" opacity=".7"/><ellipse cx="172" cy="21" rx="18" ry="5" fill="#fff" opacity=".6"/>'
+ +'<rect x="70" y="56" width="125" height="50" fill="#efe3cd"/><polygon points="62,58 132,26 202,58" fill="#a24f36"/><rect x="62" y="58" width="140" height="4" fill="#7d3a28"/><rect x="128" y="76" width="14" height="30" fill="#6b4a30"/><rect x="82" y="70" width="18" height="14" fill="#a9d1e3" stroke="#fff" stroke-width="1.5"/><rect x="162" y="70" width="18" height="14" fill="#a9d1e3" stroke="#fff" stroke-width="1.5"/>'
+ +'<rect y="104" width="200" height="22" fill="url(#'+id+'l)"/><rect y="124" width="200" height="16" fill="#cfcac0"/><path d="M0,124H200M40,124V140M110,124V140M170,124V140" stroke="#b5b0a5" stroke-width="1"/>';
+ if(k=="oiti")s+=sh(52,114,32)+trunk(52,114,72,4.2,"#5b4b3c")+mass(R,52,48,35,30,170,["#5a9a4c","#448440","#306c33","#215628"],3,6.5)+spots(R,48,40,22,16,20,["#78b25c"],2,3.5);
+ if(k=="ipe")s+=sh(52,114,26)+trunk(52,114,78,3.6,"#6b5a48")+br(52,80,[[28,52],[40,38],[56,32],[70,42],[78,58]],"#6b5a48")+spots(R,52,44,30,24,190,["#f7cb12","#f2b705","#ffd84d","#e9a900"],2,4.2)+spots(R,52,52,22,14,14,["#7aa84f"],2,3);
+ if(k=="craibeira")s+=sh(54,114,28)+'<path d="M52,114 C46,102 58,94 49,84 C44,77 52,72 54,66" fill="none" stroke="#5e4c3c" stroke-width="6" stroke-linecap="round"/>'+br(54,68,[[30,58],[78,58],[54,50]],"#5e4c3c")+mass(R,54,58,34,17,130,["#b9c8a2","#9db388","#7f9a6f"],2.6,5)+spots(R,54,54,30,14,70,["#f5c518","#f9d94a"],1.6,2.8);
+ if(k=="quares")s+=sh(52,114,26)+trunk(52,114,76,3.6,"#5a4a3a")+mass(R,52,50,30,26,150,["#4f8f45","#3b7c3b","#2b6330"],3,5.5)+spots(R,52,46,30,24,95,["#a03fc4","#b866d8","#8a2fae","#c785e0"],2,3.8);
+ if(k=="pitanga")s+=sh(52,114,18)+trunk(52,114,86,2.1,"#7a5a42")+br(52,88,[[40,70],[62,68],[52,60]],"#7a5a42")+mass(R,52,66,24,22,150,["#9fd070","#7fba58","#5fa043"],2,3.6)+spots(R,52,70,20,16,24,["#c5161d","#d92a2f"],2,2.8);
+ if(k=="hibisco"||k=="ixora"||k=="lantana")[[100,97,22,14],[172,97,22,14]].forEach(function(q){
+  var cx=q[0],cy=q[1],rx=q[2],ry=q[3];s+=sh(cx,107,rx);
+  if(k=="hibisco"){s+=mass(R,cx,cy,rx,ry,90,["#4a964f","#3a8442","#2a6a33"],2.6,4.6);for(i=0;i<6;i++)s+=hib(cx+(R()-.5)*rx*1.5,cy+(R()-.5)*ry*1.3,4+R()*2,"#e0262f");}
+  if(k=="ixora"){s+=mass(R,cx,cy,rx,ry,90,["#4f9a4a","#3a8040","#2a6a33"],2.4,4.2);for(i=0;i<13;i++)s+=cl(R,cx+(R()-.5)*rx*1.6,cy+(R()-.5)*ry*1.3,3,["#f2561c","#ea3f16","#f77b2c"]);}
+  if(k=="lantana"){s+=mass(R,cx,cy,rx+2,ry-1,90,["#6aa84f","#548f3f","#3f7a33"],2.4,4.2);for(i=0;i<15;i++)s+=cl(R,cx+(R()-.5)*rx*1.7,cy+(R()-.5)*ry*1.3,2.5,["#f9d423","#f08a24","#e8508a","#f6a21a"]);}});
+ if(k=="amendoim"){s+='<rect y="106" width="200" height="19" fill="#4f9a42"/>';for(i=0;i<240;i++)s+=E(R()*200,107+R()*17,2.2,1.5,["#3f8a3a","#5aa84c","#6fba5c"][i%3],R()*180);for(i=0;i<45;i++){x=R()*200;y=108+R()*15;s+=C(x,y,2.1,"#f6c60f")+C(x,y,.8,"#e08a0a");}}
+ if(k=="lambari"){s+='<rect y="106" width="200" height="19" fill="#5b3a6e"/>';for(i=0;i<130;i++){x=R()*200;y=107+R()*17;var a=R()*180;s+=E(x,y,4,1.8,["#6b3f7a","#8a5aa0","#4a2a5a"][i%3],a)+'<line x1="'+(x-2.5).toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+2.5).toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#d9cbe6" stroke-width=".5" opacity=".8" transform="rotate('+a.toFixed(0)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';}for(i=0;i<14;i++)s+=C(R()*200,108+R()*15,1.5,"#e35fa8");}
+ if(k=="batatais"){s+='<rect y="106" width="200" height="19" fill="#6bb04f"/>';var cs=["#7cc25c","#5b9e42","#4c8a38"];for(i=0;i<420;i++){x=R()*200;y=108+R()*17;s+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+(R()-.5)*3).toFixed(1)+'" y2="'+(y-3-R()*3).toFixed(1)+'" stroke="'+cs[i%3]+'" stroke-width=".8"/>';}for(i=0;i<22;i++){x=R()*200;y=112+R()*12;s+='<path d="M'+x.toFixed(1)+','+y.toFixed(1)+'v-9m0,0l-2,-3m2,3l2,-3" stroke="#8a9a5b" stroke-width=".7" fill="none"/>';}}
+ return s+'</svg>';}
+function ck(ok,txt){return '<span class="'+(ok?'y':'n')+'">'+(ok?'✓ ':'✗ ')+txt+'</span>';}
+function abrir(k){
+ var b=N[k];
+ [].forEach.call(document.querySelectorAll(".b"),function(e){e.classList.remove("sel")});
+ document.getElementById("b-"+k).classList.add("sel");
+ var o='<h2>'+b.nome+'<span><span class="chip">Zona '+b.z+'</span> <span class="chip">'+RIO[b.r]+'</span></span></h2><p class="sub">Necessidade de plantio '+NIV[b.nv]+'. As plantas abaixo foram escolhidas por 3 fatores:</p>'
+ +'<div class="fx"><div>Calor e sol<b>'+CALOR[b.f[0]]+'</b><span>'+RC[b.f[0]]+'</span></div><div>Espaço<b>'+ESP[b.f[1]]+'</b><span>'+RE[b.f[1]]+'</span></div><div>Solo<b>'+SOLO[b.f[2]]+'</b><span>'+RS[b.f[2]]+'</span></div></div>';
+ ranking(b).forEach(function(r,i){
+  var p=r.top.pl,a=r.top.a;
+  o+='<div class="p"><div class="pr" title="Prioridade '+(i+1)+'">'+(i+1)+'</div>'+casa(p)+'<div><h3>'+p.n+'</h3><div class="tag">'+TIPO[r.t]+' · falta '+NIV[b.falta[r.t]]+' no bairro</div><p>'+p.d+'</p>'
+  +'<div class="ck">'+ck(a.c>=.75,'calor')+ck(a.e>0,'espaço')+ck(a.u,'solo')+'</div>'
+  +'<p class="tag">Nota '+a.tot.toFixed(1).replace(".",",")+' de 3 · <a href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(p.q)+'" target="_blank" rel="noopener">Ver fotos reais ↗</a></p>'
+  +'<p class="tag">Outras opções: '+r.alt.map(function(x){return x.pl.n}).join(", ")+'</p></div></div>';});
+ o+='<details><summary>Como esta indicação é calculada</summary>Cada planta ganha até 3 pontos: sombra adequada ao calor do bairro, porte que cabe no espaço e tolerância ao tipo de solo. A melhor de cada tipo entra na lista, e a ordem segue o que mais falta no bairro (árvore, arbusto ou rasteira). Calor, espaço e solo são estimados pela densidade de construções, pela arborização existente e pela distância do rio, vistas no mapa. São estimativas, não medições: confirme em campo antes de plantar. As imagens são ilustrações feitas a partir de como cada planta aparece em fotos (porte, folhagem e flores); use o link "Ver fotos reais" para ver fotos de verdade. A escolha das espécies considera estudos de arborização de Timon e Teresina e orientações da Embrapa sobre espécies urbanas.</details>'
+ +'<div class="soon">Em breve: onde comprar estas mudas e quanto custam.</div>';
+ document.getElementById("panel").innerHTML=o;
+ if(window.innerWidth<=800)document.getElementById("panel").scrollIntoView({behavior:"smooth"});}
+var m=document.getElementById("map");
+m.addEventListener("click",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-k");if(k)abrir(k)});
+m.addEventListener("keydown",function(e){if(e.key=="Enter"||e.key==" "){var k=e.target.getAttribute("data-k");if(k){e.preventDefault();abrir(k)}}});
+var Z=1,mb=document.getElementById("mapbox"),sv=document.getElementById("map");
+function zoom(d){var nz=Math.min(1.6,Math.max(1,Math.round((Z+d)*10)/10));if(nz==Z)return;var cx=(mb.scrollLeft+mb.clientWidth/2)/mb.scrollWidth,cy=(mb.scrollTop+mb.clientHeight/2)/mb.scrollHeight;Z=nz;sv.style.width=(Z*100)+"%";sv.style.minWidth=(520*Z)+"px";mb.scrollLeft=cx*mb.scrollWidth-mb.clientWidth/2;mb.scrollTop=cy*mb.scrollHeight-mb.clientHeight/2;}
+document.getElementById("zin").onclick=function(){zoom(.2)};document.getElementById("zout").onclick=function(){zoom(-.2)};
+</script>
+</body>
+</html>
